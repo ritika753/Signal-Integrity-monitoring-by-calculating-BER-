@@ -7,10 +7,10 @@ Real time BER calculation
 Algorithm to add unbiased artificial Noise
 
 # **Hardware Used**
-ESP8266
-Ultrasonic sensor
+ESP8266,
+Ultrasonic sensor,
 USB cable
 
 # **Software Used**
-Arduino IDE(for embedded coding)
+Arduino IDE(for embedded coding),
 Python(for analysis) - pyserial, time, numpy, matplotlib 
