@@ -1,0 +1,39 @@
+import serial
+import time
+import numpy as np
+import sys
+
+np.set_printoptions(threshold = sys.maxsize)
+
+port = serial.Serial('COM3', 115200, timeout = 2.5, write_timeout = 1)
+time.sleep(2)
+port.reset_input_buffer()
+
+port.write(b'G')
+tx_data = []
+i = 0
+while i<4: 
+    incoming = port.readline()
+    #cleaning the transmitted data to retain only important info
+    clean_data = incoming.decode('utf-8').rstrip('\r\n')  #converting the bytes type data to string type to clean it up
+    clean_bytes = clean_data.encode()   #converting the cleaned code back to bytes type
+    tx_data.append(clean_bytes)       #storing the transmitted data, cleaned version
+    i+=1
+port.write(b'S')
+port.close()
+print("Transmitted Data = ", tx_data)
+
+for i in range (len(tx_data)):
+            data_ascii = np.frombuffer(tx_data[i], dtype=np.uint8)
+            unpacked_frame = np.unpackbits(data_ascii)
+
+            #adding noise
+            rng = np.random.default_rng()
+            num_bit = len(unpacked_frame) #to identify the size of the packet to generate noise of that lenght only
+            noise = rng.integers(0,2,num_bit) #to generate a random sequence of 0s and 1s 
+            noise_added_frame = unpacked_frame ^ noise  # ^ -> XOR symbol 
+
+            #calculating BER without sum()
+            flipped = sum(unpacked_frame!=noise_added_frame)
+            ber = (flipped/num_bit)
+            print("BER for Packet", i+1, "=", ber)
